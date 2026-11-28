@@ -32,6 +32,7 @@
   --display: Dela, 'Arial Black', sans-serif;
   --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --ease: cubic-bezier(0.22, 0.72, 0.28, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   color-scheme: light;
 }
 * {
@@ -387,7 +388,7 @@ img {
   width: var(--print-size);
   aspect-ratio: 0.808;
   position: absolute;
-  z-index: 5;
+  z-index: 4;
   top: 48%;
   left: 51%;
   transform: translate(-50%, -50%);
@@ -404,6 +405,11 @@ img {
     0 10px 20px #372a3a16;
   display: flex;
   flex-direction: column;
+  pointer-events: none;
+  transition:
+    transform 0.26s var(--ease-out),
+    background-color 0.22s var(--ease-out),
+    opacity 0.2s var(--ease-out);
 }
 .print img {
   height: 89%;
@@ -429,20 +435,38 @@ img {
 }
 .print[data-slot='0'] {
   z-index: 3;
-  transform: translate3d(2%, var(--front-y, 0px), 0) rotate(5deg);
+  translate: 0 var(--front-y, 0px);
+  transform: translate3d(2%, 0, 0) rotate(5deg);
 }
 .print[data-slot='1'] {
   z-index: 2;
   background-color: #d6eee4;
-  transform: translate3d(-9%, calc(2% + var(--mid-y, 0px)), 0) rotate(-10deg);
+  translate: 0 var(--mid-y, 0px);
+  transform: translate3d(-9%, 2%, 0) rotate(-10deg);
 }
 .print[data-slot='2'] {
   z-index: 1;
   background-color: #f7c9dc;
-  transform: translate3d(10%, calc(2% + var(--back-y, 0px)), 0) rotate(13deg);
+  translate: 0 var(--back-y, 0px);
+  transform: translate3d(10%, 2%, 0) rotate(13deg);
 }
 .print[data-slot='3'] {
+  z-index: 0;
+  translate: 0 var(--back-y, 0px);
+  transform: translate3d(10%, 2%, 0) rotate(13deg) scale(0.97);
   opacity: 0;
+}
+.print.is-swiping-out {
+  z-index: 4;
+  background-color: var(--press);
+  translate: 0 var(--front-y, 0px);
+  transition: none;
+  will-change: transform, opacity;
+}
+.print.is-swiping-in {
+  z-index: 4;
+  transition: none;
+  will-change: transform, opacity;
 }
 .move-sticker {
   --sticker: var(--mint);
@@ -523,7 +547,7 @@ img {
   width: 2.25em;
   height: 1.65em;
   stroke-width: 2.9;
-  transition: transform 0.24s var(--ease);
+  transition: transform 0.22s var(--ease-out);
 }
 .move-sticker span {
   font: 400 clamp(0.86rem, 1.6vw, 1.7rem)/1 var(--display);
@@ -562,16 +586,21 @@ img {
   transition:
     color 0.18s,
     background 0.18s,
-    transform 0.18s;
+    transform 0.15s var(--ease-out);
 }
 .pager .icon {
   width: 1.1rem;
   height: 1.1rem;
 }
-.pager button:hover:enabled {
-  background: var(--ink);
-  color: var(--paper);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .pager button:hover:enabled {
+    background: var(--ink);
+    color: var(--paper);
+    transform: translateY(-2px);
+  }
+}
+.pager button:active:enabled {
+  transform: scale(0.94);
 }
 .pager button:disabled {
   opacity: 0.32;
@@ -1320,7 +1349,7 @@ img {
   display: grid;
   align-items: center;
   min-height: 0;
-  padding: clamp(1.35rem, 3vh, 2.75rem) clamp(1.4rem, 3.6vw, 3.8rem);
+  padding: clamp(1rem, 2vh, 1.85rem) clamp(1.4rem, 3.6vw, 3.8rem);
   gap: clamp(1.25rem, 3vw, 3rem);
 }
 .folio-body--right {
@@ -1358,12 +1387,13 @@ img {
   display: grid;
   place-items: center;
   min-width: 0;
+  min-height: 0;
   height: 100%;
 }
 .folio-halo {
   position: absolute;
   z-index: 0;
-  width: clamp(15rem, 26vw, 25rem);
+  width: clamp(20rem, 33vw, 33rem);
   aspect-ratio: 0.88;
   border-radius: 48%;
   pointer-events: none;
@@ -1381,7 +1411,7 @@ img {
 }
 .halo-pink {
   --halo-bg: rgba(255, 250, 242, 0.65);
-  width: clamp(12.2rem, 18.5vw, 17.5rem);
+  width: clamp(16.5rem, 24vw, 24rem);
   aspect-ratio: 0.92;
   border-radius: 50%;
   transform: none;
@@ -1389,16 +1419,17 @@ img {
 .folio-phone-slot {
   position: relative;
   z-index: 1;
-  height: clamp(19rem, 52svh, 31rem);
+  height: clamp(27rem, 74svh, 43rem);
+  max-height: 100%;
   aspect-ratio: 9 / 18.4;
   display: grid;
   place-items: center;
 }
 .folio--piles .folio-phone-slot {
-  height: clamp(18.5rem, 50svh, 30rem);
+  height: clamp(25.5rem, 69svh, 40.5rem);
 }
 .folio--toss .folio-phone-slot {
-  height: clamp(18rem, 47svh, 28.5rem);
+  height: clamp(24rem, 64svh, 37.5rem);
 }
 .static-phone {
   height: 100%;
@@ -1556,7 +1587,7 @@ img {
   align-items: center;
   column-gap: clamp(1.5rem, 3.6vw, 4rem);
   row-gap: clamp(0.75rem, 1.8vh, 1.35rem);
-  padding-block: clamp(1.2rem, 2.8vh, 2.4rem);
+  padding-block: clamp(0.9rem, 1.8vh, 1.6rem);
 }
 .toss-split-head {
   grid-column: 1 / -1;
@@ -2332,10 +2363,10 @@ footer {
   .folio-phone-slot,
   .folio--piles .folio-phone-slot,
   .folio--toss .folio-phone-slot {
-    height: clamp(21rem, 84vw, 26.5rem);
+    height: clamp(26rem, 98vw, 33rem);
   }
   .folio-halo {
-    width: clamp(13rem, 66vw, 18rem);
+    width: clamp(16.5rem, 80vw, 23rem);
   }
   .issue-stamps,
   .pile-specimens {
@@ -2428,10 +2459,14 @@ footer {
   .folio-spine {
     min-height: 44px;
   }
-  .folio-phone-slot,
-  .folio--piles .folio-phone-slot,
+  .folio-phone-slot {
+    height: clamp(22rem, 68svh, 35rem);
+  }
+  .folio--piles .folio-phone-slot {
+    height: clamp(21rem, 64svh, 33rem);
+  }
   .folio--toss .folio-phone-slot {
-    height: clamp(16.5rem, 47svh, 24.5rem);
+    height: clamp(20rem, 60svh, 31rem);
   }
   .issue-stamps,
   .pile-specimens {

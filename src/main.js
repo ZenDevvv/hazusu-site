@@ -270,28 +270,122 @@ function setupCoverRoll() {
   const stickerArrow = sticker.querySelector('.icon')
   const stickerLabel = sticker.querySelector('span')
   const count = document.querySelector('#print-count')
+
+  const SWIPE_EASE = 'cubic-bezier(0.23, 1, 0.32, 1)'
+  const SWIPE_DURATION = 240
+  const TUCK_DURATION = 200
+  const FRONT_TRANSFORM = 'translate3d(2%, 0, 0) rotate(5deg)'
+  const SLOT_1_TRANSFORM = 'translate3d(-9%, 2%, 0) rotate(-10deg)'
+  const swipeTargets = {
+    keep: 'translate3d(24%, -2%, 0) rotate(9deg) scale(0.98)',
+    toss: 'translate3d(-20%, 1%, 0) rotate(0deg) scale(0.98)',
+    fave: 'translate3d(2%, -19%, 0) rotate(4deg) scale(0.985)',
+    skip: 'translate3d(2%, 19%, 0) rotate(6deg) scale(0.975)',
+  }
+
   let active = 0
+  let stickerAngle = moves[prints[0].dataset.move].angle
+  const activeAnims = new Map()
+
+  function snapshotLiveState(print) {
+    const cs = getComputedStyle(print)
+    const transform = cs.transform && cs.transform !== 'none' ? cs.transform : 'none'
+    const opacity = Number.parseFloat(cs.opacity)
+    return {
+      transform,
+      opacity: Number.isFinite(opacity) ? opacity : 1,
+    }
+  }
+
+  function animatePrint(print, className, keyframes, duration) {
+    if (className) print.classList.add(className)
+    const anim = print.animate(keyframes, { duration })
+    activeAnims.set(print, anim)
+    const cleanup = () => {
+      if (activeAnims.get(print) !== anim) return
+      activeAnims.delete(print)
+      if (className) print.classList.remove(className)
+    }
+    anim.addEventListener('finish', cleanup, { once: true })
+    anim.addEventListener('cancel', cleanup, { once: true })
+  }
 
   function turn(step) {
+    const prevActive = active
     active = (active + step + prints.length) % prints.length
+    const isNext = step > 0
+    const swipedPrint = isNext ? prints[prevActive] : prints[active]
+    const swipeEnd = swipeTargets[swipedPrint.dataset.move] || swipeTargets.keep
+
+    const outState =
+      isNext && (activeAnims.has(swipedPrint) || swipedPrint.getAnimations().length > 0)
+        ? snapshotLiveState(swipedPrint)
+        : { transform: FRONT_TRANSFORM, opacity: 1 }
+
+    const inState =
+      !isNext && swipedPrint.classList.contains('is-swiping-out')
+        ? snapshotLiveState(swipedPrint)
+        : { transform: swipeEnd, opacity: 0 }
+
+    const tuckPrint = !isNext ? prints[prevActive] : null
+    const tuckState =
+      tuckPrint && tuckPrint.classList.contains('is-swiping-in')
+        ? snapshotLiveState(tuckPrint)
+        : null
+
+    for (const [print, anim] of activeAnims) {
+      anim.cancel()
+      print.classList.remove('is-swiping-out', 'is-swiping-in')
+    }
+    activeAnims.clear()
+
     prints.forEach((print, index) => {
       const depth = (index - active + prints.length) % prints.length
       print.dataset.slot = depth
       print.setAttribute('aria-hidden', String(depth !== 0))
     })
+
     const move = moves[prints[active].dataset.move]
     stickerLabel.textContent = move.label
     sticker.style.setProperty('--sticker', move.color)
-    stickerArrow.style.transform = 'rotate(' + move.angle + 'deg)'
+    const delta = (((move.angle - stickerAngle) % 360) + 540) % 360 - 180
+    stickerAngle += delta
+    stickerArrow.style.transform = 'rotate(' + stickerAngle + 'deg)'
     count.textContent = folio(active + 1) + ' of ' + folio(prints.length)
-    if (!reducedMotion.matches) {
-      prints[active].animate(
+
+    if (reducedMotion.matches) return
+
+    if (isNext) {
+      animatePrint(
+        swipedPrint,
+        'is-swiping-out',
         [
-          { translate: '10px 4px', rotate: '-2deg' },
-          { translate: '0 0', rotate: '0deg' },
+          { transform: outState.transform, opacity: outState.opacity, easing: SWIPE_EASE },
+          { transform: swipeEnd, opacity: 0 },
         ],
-        { duration: 260, easing: 'ease-out' },
+        SWIPE_DURATION,
       )
+    } else {
+      animatePrint(
+        swipedPrint,
+        'is-swiping-in',
+        [
+          { transform: inState.transform, opacity: inState.opacity, easing: SWIPE_EASE },
+          { transform: FRONT_TRANSFORM, opacity: 1 },
+        ],
+        SWIPE_DURATION,
+      )
+      if (tuckState) {
+        animatePrint(
+          tuckPrint,
+          '',
+          [
+            { transform: tuckState.transform, opacity: tuckState.opacity, easing: SWIPE_EASE },
+            { transform: SLOT_1_TRANSFORM, opacity: 1 },
+          ],
+          TUCK_DURATION,
+        )
+      }
     }
   }
   document.querySelector('#print-prev').addEventListener('click', () => turn(-1))
