@@ -53,10 +53,11 @@ const moves = {
   },
 }
 
-// Per-folio 3D orientation: Right (leans left toward copy) -> Left (leans right toward ledger) -> Center (poised)
+// Per-folio 3D orientation: Right (01) -> Left (02) -> Right (03) -> Center (04 poised)
 const folioTilts = [
   { rz: 3.4, ry: -9.5, rx: 2.0 },
   { rz: -3.6, ry: 10.0, rx: 1.8 },
+  { rz: 3.0, ry: -9.0, rx: 2.0 },
   { rz: -1.6, ry: 0, rx: 3.0 },
 ]
 
@@ -84,11 +85,11 @@ const pileCount = document.querySelector('#pile-count')
 const insideSection = document.querySelector('#inside')
 const insideFoliosEl = document.querySelector('#inside-folios')
 const folios = [...insideFoliosEl.querySelectorAll('.folio')]
-const folioSentinels = [0, 1, 2].map((i) => insideFoliosEl.querySelector(`[data-sentinel="${i}"]`))
-const folioSlots = [0, 1, 2].map((i) => insideFoliosEl.querySelector(`[data-folio-slot="${i}"]`))
+const folioSentinels = [0, 1, 2, 3].map((i) => insideFoliosEl.querySelector(`[data-sentinel="${i}"]`))
+const folioSlots = [0, 1, 2, 3].map((i) => insideFoliosEl.querySelector(`[data-folio-slot="${i}"]`))
 const folioSpines = [...insideFoliosEl.querySelectorAll('.folio-spine')]
-const noteHosts = [0, 1, 2].map((i) => document.querySelector(`[data-note-host="${i}"]`))
-const noteScreens = [0, 1, 2].map((i) => document.querySelector(`[data-screen="note-${i}"]`))
+const noteHosts = [0, 1, 2, 3].map((i) => document.querySelector(`[data-note-host="${i}"]`))
+const noteScreens = [0, 1, 2, 3].map((i) => document.querySelector(`[data-screen="note-${i}"]`))
 
 const editionSection = document.querySelector('#edition')
 const editionPhoneSlot = document.querySelector('#edition-phone-slot')
@@ -173,7 +174,8 @@ function mountContinuousScreens(enable) {
 function blendScreens(baseName, nextName, progress) {
   if (!continuous) return
   const t = smootherstep(clamp(progress, 0, 1))
-  const interactiveNotes = (baseName === 'notes' && t < 0.5) || (nextName === 'notes' && t > 0.55)
+  const isInteractive = (targetName) =>
+    (baseName === targetName && t < 0.5) || (nextName === targetName && t > 0.55)
   const dominant = nextName && t >= 0.5 ? nextName : baseName
 
   for (const screen of allScreens) {
@@ -182,7 +184,7 @@ function blendScreens(baseName, nextName, progress) {
     const isNext = nextName && name === nextName && t > 0.002
 
     screen.classList.toggle('is-active', name === dominant)
-    screen.classList.toggle('is-interactive', name === 'notes' && interactiveNotes)
+    screen.classList.toggle('is-interactive', (name === 'notes' || name === 'note-2') && isInteractive(name))
 
     if (isNext) {
       screen.classList.add('is-visible')
@@ -224,44 +226,56 @@ function resetFolioVars() {
 }
 
 function updateFolios(y) {
-  if (!continuous || folioGeom.length < 3) return
-  const [g0, g1, g2] = folioGeom
+  if (!continuous || folioGeom.length < 4) return
+  const [g0, g1, g2, g3] = folioGeom
 
   const p01 = clamp((y - g1.enterY) / Math.max(1, g1.stickY - g1.enterY), 0, 1)
   const p12 = clamp((y - g2.enterY) / Math.max(1, g2.stickY - g2.enterY), 0, 1)
+  const p23 = clamp((y - g3.enterY) / Math.max(1, g3.stickY - g3.enterY), 0, 1)
   const e01 = smootherstep(p01)
   const e12 = smootherstep(p12)
+  const e23 = smootherstep(p23)
 
-  // Folio 01 (Monthly issues): recedes as Folio 02 & 03 stack over it
+  // Folio 01 (Monthly issues): recedes as Folios 02, 03 & 04 stack over it
   const f0 = folios[0]
   const ghost0 = lerp(-68, 68, clamp((y - g0.enterY) / Math.max(1, g1.stickY - g0.enterY), 0, 1))
   const stamps0 = lerp(-14, 14, clamp((y - g0.enterY) / Math.max(1, g1.enterY - g0.enterY), 0, 1))
-  f0.style.setProperty('--recede-scale', (1 - e01 * 0.036 - e12 * 0.028).toFixed(4))
-  f0.style.setProperty('--recede-y', -(e01 * 4 + e12 * 4).toFixed(1) + 'px')
-  f0.style.setProperty('--veil', (e01 * 0.1 + e12 * 0.07).toFixed(3))
+  f0.style.setProperty('--recede-scale', (1 - e01 * 0.032 - e12 * 0.024 - e23 * 0.02).toFixed(4))
+  f0.style.setProperty('--recede-y', -(e01 * 4 + e12 * 3.5 + e23 * 3).toFixed(1) + 'px')
+  f0.style.setProperty('--veil', (e01 * 0.09 + e12 * 0.06 + e23 * 0.05).toFixed(3))
   f0.style.setProperty('--ghost-x', ghost0.toFixed(1) + 'px')
   f0.style.setProperty('--stamp-shift', stamps0.toFixed(1) + 'px')
 
-  // Folio 02 (Smart piles): ledger strips glide into crisp alignment as sheet rises; opposite ghost drift
+  // Folio 02 (Smart piles): specimens glide into crisp alignment; recedes under 03 & 04
   const f1 = folios[1]
   const ghost1 = lerp(74, -74, clamp((y - g1.enterY) / Math.max(1, g2.stickY - g1.enterY), 0, 1))
   const settle1 = smootherstep(clamp((p01 - 0.18) / 0.72, 0, 1))
-  f1.style.setProperty('--recede-scale', (1 - e12 * 0.034).toFixed(4))
-  f1.style.setProperty('--recede-y', -(e12 * 4).toFixed(1) + 'px')
-  f1.style.setProperty('--veil', (e12 * 0.11).toFixed(3))
+  f1.style.setProperty('--recede-scale', (1 - e12 * 0.032 - e23 * 0.024).toFixed(4))
+  f1.style.setProperty('--recede-y', -(e12 * 4 + e23 * 3.5).toFixed(1) + 'px')
+  f1.style.setProperty('--veil', (e12 * 0.09 + e23 * 0.06).toFixed(3))
   f1.style.setProperty('--ghost-x', ghost1.toFixed(1) + 'px')
   f1.style.setProperty('--settle', settle1.toFixed(3))
 
-  // Folio 03 (Toss pile): BeeVrac split headline converges around centered phone + prints fan open
+  // Folio 03 (Offline search): visual match pair converges as sheet rises; recedes under 04
   const f2 = folios[2]
-  const ghost2 = lerp(-48, 48, clamp((y - g2.enterY) / Math.max(1, editionDockY - g2.enterY), 0, 1))
-  const split2 = smootherstep(clamp((p12 - 0.14) / 0.78, 0, 1))
-  f2.style.setProperty('--recede-scale', '1')
-  f2.style.setProperty('--recede-y', '0px')
-  f2.style.setProperty('--veil', '0')
+  const ghost2 = lerp(-64, 64, clamp((y - g2.enterY) / Math.max(1, g3.stickY - g2.enterY), 0, 1))
+  const settle2 = smootherstep(clamp((p12 - 0.18) / 0.72, 0, 1))
+  f2.style.setProperty('--recede-scale', (1 - e23 * 0.034).toFixed(4))
+  f2.style.setProperty('--recede-y', -(e23 * 4).toFixed(1) + 'px')
+  f2.style.setProperty('--veil', (e23 * 0.11).toFixed(3))
   f2.style.setProperty('--ghost-x', ghost2.toFixed(1) + 'px')
-  f2.style.setProperty('--split', split2.toFixed(3))
-  f2.style.setProperty('--fan', (0.45 + split2 * 0.55).toFixed(3))
+  f2.style.setProperty('--settle', settle2.toFixed(3))
+
+  // Folio 04 (Toss pile): BeeVrac split headline converges around centered phone + prints fan open
+  const f3 = folios[3]
+  const ghost3 = lerp(-48, 48, clamp((y - g3.enterY) / Math.max(1, editionDockY - g3.enterY), 0, 1))
+  const split3 = smootherstep(clamp((p23 - 0.14) / 0.78, 0, 1))
+  f3.style.setProperty('--recede-scale', '1')
+  f3.style.setProperty('--recede-y', '0px')
+  f3.style.setProperty('--veil', '0')
+  f3.style.setProperty('--ghost-x', ghost3.toFixed(1) + 'px')
+  f3.style.setProperty('--split', split3.toFixed(3))
+  f3.style.setProperty('--fan', (0.45 + split3 * 0.55).toFixed(3))
 }
 
 function setupCoverRoll() {
@@ -402,6 +416,42 @@ function jumpToFolio(index) {
   }
   if (lenis) lenis.scrollTo(folios[targetIndex], { offset: -20, duration: 0.75 })
   else folios[targetIndex].scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' })
+}
+
+const searchQueries = {
+  vending: { query: 'vending machine', count: '2 found · all months', cta: 'Swipe through 2' },
+  cat: { query: 'cat', count: '1 found · all months', cta: 'Swipe through 1' },
+  coffee: { query: 'coffee', count: '1 found · all months', cta: 'Swipe through 1' },
+}
+
+function setupSearchDemo() {
+  const searchScreen = noteScreens[2]
+  if (!searchScreen) return
+  const queryEl = searchScreen.querySelector('#search-demo-query')
+  const countEl = searchScreen.querySelector('#search-demo-count')
+  const ctaEl = searchScreen.querySelector('#search-demo-cta span:first-child')
+  const chips = [...searchScreen.querySelectorAll('[data-search-chip]')]
+  const tiles = [...searchScreen.querySelectorAll('#search-demo-grid .app-search-tile')]
+  if (!queryEl || !countEl || !chips.length) return
+
+  function selectChip(key) {
+    const meta = searchQueries[key] || searchQueries.vending
+    queryEl.textContent = meta.query
+    countEl.textContent = meta.count
+    if (ctaEl) ctaEl.textContent = meta.cta
+    for (const chip of chips) {
+      const active = chip.dataset.searchChip === key
+      chip.classList.toggle('is-on', active)
+      chip.setAttribute('aria-pressed', String(active))
+    }
+    for (const tile of tiles) {
+      tile.hidden = tile.dataset.tags !== key
+    }
+  }
+
+  for (const chip of chips) {
+    chip.addEventListener('click', () => selectChip(chip.dataset.searchChip))
+  }
 }
 
 function setupFolios() {
@@ -647,8 +697,8 @@ function computeTargets(y) {
     }
   }
 
-  if (continuous && folioGeom.length === 3) {
-    const [g0, g1, g2] = folioGeom
+  if (continuous && folioGeom.length === 4) {
+    const [g0, g1, g2, g3] = folioGeom
     const keepTilt = moves.keep
     const editionTilt = { rz: 3.6, ry: -8.5, rx: 2.2 }
 
@@ -752,43 +802,67 @@ function computeTargets(y) {
       targetPose.rx = folioTilts[1].rx
       blendScreens('note-1', null, 0)
     } else if (y < g2.stickY) {
-      // Page Turn 02 -> 03: S-curve arc LEFT -> CENTER onto the rising Riso Pink sheet
+      // Page Turn 02 -> 03: S-curve sweep LEFT -> RIGHT over the rising Lilac search sheet
       const raw = clamp((y - g2.enterY) / Math.max(1, g2.stickY - g2.enterY), 0, 1)
       const ease = smootherstep(raw)
       const arc = Math.sin(ease * Math.PI)
 
       targetPose.cx = lerp(g1.slotX, g2.slotX, ease)
-      targetPose.cy = lerp(g1.slotY, g2.slotY, ease) - arc * 22
-      targetPose.s = lerp(g1.slotScale, g2.slotScale, ease) * (1 + arc * 0.028)
-      targetPose.rz = lerp(folioTilts[1].rz, folioTilts[2].rz, ease) + arc * 5
-      targetPose.ry = lerp(folioTilts[1].ry, folioTilts[2].ry, ease) - arc * 11
-      targetPose.rx = lerp(folioTilts[1].rx, folioTilts[2].rx, ease) + arc * 4.5
+      targetPose.cy = lerp(g1.slotY, g2.slotY, ease) - arc * 26
+      targetPose.s = lerp(g1.slotScale, g2.slotScale, ease) * (1 + arc * 0.032)
+      targetPose.rz = lerp(folioTilts[1].rz, folioTilts[2].rz, ease) + arc * 6.5
+      targetPose.ry = lerp(folioTilts[1].ry, folioTilts[2].ry, ease) - arc * 14
+      targetPose.rx = lerp(folioTilts[1].rx, folioTilts[2].rx, ease) + arc * 5
       blendScreens('note-1', 'note-2', clamp((raw - 0.16) / 0.68))
-    } else if (y <= foliosReleaseY) {
-      // Folio 03 Hold (Center): poised between "A second" and "look."
-      const hold = clamp((y - g2.stickY) / Math.max(1, foliosReleaseY - g2.stickY), 0, 1)
+    } else if (y <= g3.enterY) {
+      // Folio 03 Hold (Right): calm dwell on Offline search
+      const hold = clamp((y - g2.stickY) / Math.max(1, g3.enterY - g2.stickY), 0, 1)
       const breathe = Math.sin(hold * Math.PI)
       targetPose.cx = g2.slotX
       targetPose.cy = g2.slotY
       targetPose.s = g2.slotScale
-      targetPose.rz = folioTilts[2].rz + breathe * 0.6
-      targetPose.ry = folioTilts[2].ry
-      targetPose.rx = folioTilts[2].rx + breathe * 0.9
+      targetPose.rz = folioTilts[2].rz - breathe * 0.6
+      targetPose.ry = folioTilts[2].ry - breathe * 1.2
+      targetPose.rx = folioTilts[2].rx
       blendScreens('note-2', null, 0)
+    } else if (y < g3.stickY) {
+      // Page Turn 03 -> 04: S-curve arc RIGHT -> CENTER onto the rising Riso Pink sheet
+      const raw = clamp((y - g3.enterY) / Math.max(1, g3.stickY - g3.enterY), 0, 1)
+      const ease = smootherstep(raw)
+      const arc = Math.sin(ease * Math.PI)
+
+      targetPose.cx = lerp(g2.slotX, g3.slotX, ease)
+      targetPose.cy = lerp(g2.slotY, g3.slotY, ease) - arc * 22
+      targetPose.s = lerp(g2.slotScale, g3.slotScale, ease) * (1 + arc * 0.028)
+      targetPose.rz = lerp(folioTilts[2].rz, folioTilts[3].rz, ease) - arc * 5
+      targetPose.ry = lerp(folioTilts[2].ry, folioTilts[3].ry, ease) + arc * 11
+      targetPose.rx = lerp(folioTilts[2].rx, folioTilts[3].rx, ease) + arc * 4.5
+      blendScreens('note-2', 'note-3', clamp((raw - 0.16) / 0.68))
+    } else if (y <= foliosReleaseY) {
+      // Folio 04 Hold (Center): poised between "A second" and "look."
+      const hold = clamp((y - g3.stickY) / Math.max(1, foliosReleaseY - g3.stickY), 0, 1)
+      const breathe = Math.sin(hold * Math.PI)
+      targetPose.cx = g3.slotX
+      targetPose.cy = g3.slotY
+      targetPose.s = g3.slotScale
+      targetPose.rz = folioTilts[3].rz + breathe * 0.6
+      targetPose.ry = folioTilts[3].ry
+      targetPose.rx = folioTilts[3].rx + breathe * 0.9
+      blendScreens('note-3', null, 0)
     } else if (y < editionDockY) {
-      // Folio 03 (Center) -> Android Edition (Right):
+      // Folio 04 (Center) -> Android Edition (Right):
       // C1-continuous velocity match directly into (editionSlotDocY - y) so docking has zero abrupt stop!
       const raw = clamp((y - foliosReleaseY) / Math.max(1, editionDockY - foliosReleaseY), 0, 1)
       const ease = smootherstep(raw)
       const bank = Math.sin(ease * Math.PI)
 
-      targetPose.cx = lerp(g2.slotX, editionSlotDocX, ease)
-      targetPose.cy = lerp(g2.slotY, editionSlotDocY - y, ease)
-      targetPose.s = lerp(g2.slotScale, editionScale, ease)
-      targetPose.rz = lerp(folioTilts[2].rz, editionTilt.rz, ease) + bank * 5.5
-      targetPose.ry = lerp(folioTilts[2].ry, editionTilt.ry, ease) - bank * 10
-      targetPose.rx = lerp(folioTilts[2].rx, editionTilt.rx, ease) + bank * 3
-      blendScreens('note-2', 'notes', clamp((raw - 0.16) / 0.64))
+      targetPose.cx = lerp(g3.slotX, editionSlotDocX, ease)
+      targetPose.cy = lerp(g3.slotY, editionSlotDocY - y, ease)
+      targetPose.s = lerp(g3.slotScale, editionScale, ease)
+      targetPose.rz = lerp(folioTilts[3].rz, editionTilt.rz, ease) + bank * 5.5
+      targetPose.ry = lerp(folioTilts[3].ry, editionTilt.ry, ease) - bank * 10
+      targetPose.rx = lerp(folioTilts[3].rx, editionTilt.rx, ease) + bank * 3
+      blendScreens('note-3', 'notes', clamp((raw - 0.16) / 0.64))
     } else {
       // Docked 1:1 in #edition right column
       targetPose.cx = editionSlotDocX
@@ -1071,6 +1145,12 @@ function syncMotionPreference() {
 }
 
 function setupNavigation() {
+  noteScreens[2]?.addEventListener('focusin', () => {
+    if (!continuous || !folioGeom[2] || !folioGeom[3]) return
+    if (window.scrollY < folioGeom[2].stickY - 20 || window.scrollY > folioGeom[3].enterY + 20) {
+      jumpToFolio(2)
+    }
+  })
   notesScreen.addEventListener('focusin', () => {
     if (!continuous) return
     if (window.scrollY < editionDockY - 40) {
@@ -1116,6 +1196,7 @@ function promoteLazyImages() {
 document.documentElement.classList.add('enhanced')
 setupCoverRoll()
 setupFolios()
+setupSearchDemo()
 setupNavigation()
 moveButtons.forEach((button, i) => button.addEventListener('click', () => chooseMove(i)))
 syncMotionPreference()

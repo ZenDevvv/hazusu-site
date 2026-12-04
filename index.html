@@ -481,7 +481,12 @@
                               </div>
                               <div class="app-tabs">
                                 <span class="is-on">Months</span><span>Groups</span
-                                ><span>Faves</span><span>Toss <em>12</em></span>
+                                ><span>Faves</span><span>Toss <em>12</em></span
+                                ><span class="app-tab-search" aria-hidden="true"
+                                  ><svg viewBox="0 0 24 24">
+                                    <circle cx="11" cy="11" r="6.5" />
+                                    <path d="m16 16 4.5 4.5" stroke-linecap="round" /></svg
+                                ></span>
                               </div>
                               <div class="app-subhead">BACK ISSUES</div>
                               <div class="app-back-grid">
@@ -582,7 +587,12 @@
                               <strong class="app-display">Sorted</strong>
                               <div class="app-tabs">
                                 <span>Months</span><span class="is-on">Groups</span
-                                ><span>Faves</span><span>Toss <em>12</em></span>
+                                ><span>Faves</span><span>Toss <em>12</em></span
+                                ><span class="app-tab-search" aria-hidden="true"
+                                  ><svg viewBox="0 0 24 24">
+                                    <circle cx="11" cy="11" r="6.5" />
+                                    <path d="m16 16 4.5 4.5" stroke-linecap="round" /></svg
+                                ></span>
                               </div>
                               <div class="app-group-list">
                                 <div class="app-group-row">
@@ -735,17 +745,195 @@
 
           <div class="folio-gap" aria-hidden="true"></div>
           <div class="folio-sentinel" data-sentinel="2" aria-hidden="true"></div>
-          <article class="folio folio--toss" data-note="2" style="--i: 2">
+          <article class="folio folio--search" data-note="2" style="--i: 2">
             <div class="folio-surface">
               <div class="folio-veil" aria-hidden="true"></div>
               <button
                 type="button"
                 class="folio-spine"
                 data-jump-folio="2"
-                aria-label="Toss pile — folio 03"
+                aria-label="Offline search — folio 03"
               >
                 <span class="spine-left">
                   <span class="spine-num">03</span>
+                  <span class="spine-name">Offline search</span>
+                </span>
+              </button>
+              <div class="folio-canvas">
+                <span class="folio-ghost" aria-hidden="true">Search</span>
+                <div class="folio-body folio-body--right">
+                  <div class="folio-editorial">
+                    <h3>Find it <br />offline.</h3>
+                    <p class="folio-copy">
+                      Search your roll by words or a look-alike photo, on your phone.
+                    </p>
+                    <div class="search-specimens" aria-hidden="true">
+                      <div class="search-match-pair">
+                        <figure class="search-print sp-query">
+                          <img
+                            src="./photos/corner-store-280.webp"
+                            alt=""
+                            width="280"
+                            height="412"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                          <span class="sp-reticle"></span>
+                        </figure>
+                        <span class="sp-bridge"></span>
+                        <figure class="search-print sp-hit">
+                          <img
+                            src="./photos/side-street-280.webp"
+                            alt=""
+                            width="280"
+                            height="374"
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </figure>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="folio-stage">
+                    <span class="folio-halo halo-mint" aria-hidden="true"></span>
+                    <div class="folio-phone-slot" data-folio-slot="2">
+                      <div class="static-phone">
+                        <div class="phone">
+                          <div class="phone-glass" data-note-host="2">
+                            <div
+                              class="phone-screen app-screen screen-search"
+                              data-screen="note-2"
+                            >
+                              <div class="app-head-bar">
+                                <span>SEARCH</span><span>ON DEVICE</span>
+                              </div>
+                              <strong class="app-display">Find it</strong>
+                              <div class="app-search-box" aria-hidden="true">
+                                <svg class="app-search-icon" viewBox="0 0 24 24">
+                                  <circle cx="11" cy="11" r="6.5" />
+                                  <path d="m16 16 4.5 4.5" stroke-linecap="round" />
+                                </svg>
+                                <span id="search-demo-query">vending machine</span>
+                              </div>
+                              <div
+                                class="app-search-chips"
+                                role="group"
+                                aria-label="Sample offline search queries"
+                              >
+                                <button
+                                  type="button"
+                                  class="app-search-chip is-on"
+                                  data-search-chip="vending"
+                                  aria-pressed="true"
+                                >
+                                  vending
+                                </button>
+                                <button
+                                  type="button"
+                                  class="app-search-chip"
+                                  data-search-chip="cat"
+                                  aria-pressed="false"
+                                >
+                                  cat
+                                </button>
+                                <button
+                                  type="button"
+                                  class="app-search-chip"
+                                  data-search-chip="coffee"
+                                  aria-pressed="false"
+                                >
+                                  coffee
+                                </button>
+                              </div>
+                              <div class="app-search-meta">
+                                <span id="search-demo-count">2 found · all months</span>
+                              </div>
+                              <div class="app-search-grid" id="search-demo-grid">
+                                <figure class="app-search-tile ink-pink" data-tags="vending">
+                                  <img
+                                    src="./photos/corner-store-280.webp"
+                                    alt="Sunlit corner store vending machines"
+                                    width="280"
+                                    height="412"
+                                    loading="lazy"
+                                    decoding="async"
+                                  />
+                                </figure>
+                                <figure class="app-search-tile ink-mint" data-tags="vending">
+                                  <img
+                                    src="./photos/side-street-280.webp"
+                                    alt="Red drinks machine down a blue side street"
+                                    width="280"
+                                    height="374"
+                                    loading="lazy"
+                                    decoding="async"
+                                  />
+                                </figure>
+                                <figure
+                                  class="app-search-tile ink-lilac"
+                                  data-tags="cat"
+                                  hidden
+                                >
+                                  <img
+                                    src="./photos/window-seat-280.webp"
+                                    alt="Cat watching the light through a window"
+                                    width="280"
+                                    height="336"
+                                    loading="lazy"
+                                    decoding="async"
+                                  />
+                                </figure>
+                                <figure
+                                  class="app-search-tile ink-pink"
+                                  data-tags="coffee"
+                                  hidden
+                                >
+                                  <img
+                                    src="./photos/coffee-break-280.webp"
+                                    alt="Cup of coffee on a cafe table"
+                                    width="280"
+                                    height="373"
+                                    loading="lazy"
+                                    decoding="async"
+                                  />
+                                </figure>
+                              </div>
+                              <div class="app-index-foot">
+                                <div class="app-search-cta" id="search-demo-cta">
+                                  <span>Swipe through 2</span><span>All months</span>
+                                </div>
+                                <div class="app-index-track" aria-hidden="true">
+                                  <div class="app-index-fill"></div>
+                                </div>
+                                <span class="app-index-note"
+                                  >Indexed on this phone. Nothing is uploaded.</span
+                                >
+                              </div>
+                            </div>
+                            <span class="phone-home"></span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <div class="folio-gap" aria-hidden="true"></div>
+          <div class="folio-sentinel" data-sentinel="3" aria-hidden="true"></div>
+          <article class="folio folio--toss" data-note="3" style="--i: 3">
+            <div class="folio-surface">
+              <div class="folio-veil" aria-hidden="true"></div>
+              <button
+                type="button"
+                class="folio-spine"
+                data-jump-folio="3"
+                aria-label="Toss pile — folio 04"
+              >
+                <span class="spine-left">
+                  <span class="spine-num">04</span>
                   <span class="spine-name">Toss pile</span>
                 </span>
               </button>
@@ -791,13 +979,13 @@
                   </div>
                   <div class="folio-stage folio-stage--center">
                     <span class="folio-halo halo-pink" aria-hidden="true"></span>
-                    <div class="folio-phone-slot" data-folio-slot="2">
+                    <div class="folio-phone-slot" data-folio-slot="3">
                       <div class="static-phone">
                         <div class="phone">
-                          <div class="phone-glass" data-note-host="2">
+                          <div class="phone-glass" data-note-host="3">
                             <div
                               class="phone-screen app-screen screen-toss"
-                              data-screen="note-2"
+                              data-screen="note-3"
                               aria-hidden="true"
                             >
                               <div class="app-head-bar">
