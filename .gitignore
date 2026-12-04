@@ -9,3 +9,5 @@ dist/
 .audit/
 .DS_Store
 Thumbs.db
+.vercel
+.env*
