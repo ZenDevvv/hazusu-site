@@ -886,6 +886,7 @@ img {
 .device-stage .phone-screen.is-visible {
   visibility: visible;
 }
+.device-stage .phone-screen.screen-search.is-interactive,
 .device-stage .phone-screen.screen-notes.is-interactive {
   pointer-events: auto;
 }
@@ -1170,7 +1171,7 @@ img {
   padding-bottom: clamp(1.35rem, 2.8vh, 2.2rem);
 }
 .inside-folios {
-  --stack-step: clamp(2.85rem, 5.2svh, 3.15rem);
+  --stack-step: clamp(2.6rem, 4.7svh, 2.95rem);
   --stack-base: max(1rem, calc((100svh - 50rem) / 2));
   --stack-bottom: max(1rem, calc((100svh - 50rem) / 2));
   position: relative;
@@ -1244,6 +1245,9 @@ img {
 .folio--piles .folio-surface {
   background-color: #cdeadd;
 }
+.folio--search .folio-surface {
+  background-color: #eae2fa;
+}
 .folio--toss .folio-surface {
   background-color: #f8c8db;
 }
@@ -1276,6 +1280,9 @@ img {
 .folio--piles .folio-spine {
   background-color: #dff4eb;
 }
+.folio--search .folio-spine {
+  background-color: #dfd4f7;
+}
 .folio--toss .folio-spine {
   background-color: #fcdde9;
 }
@@ -1302,6 +1309,9 @@ img {
 }
 .folio--piles .spine-num {
   background: var(--press);
+}
+.folio--search .spine-num {
+  background: var(--mint);
 }
 .folio--toss .spine-num {
   background: var(--ink);
@@ -1339,6 +1349,9 @@ img {
 }
 .folio--piles .folio-ghost {
   color: rgba(255, 250, 242, 0.54);
+}
+.folio--search .folio-ghost {
+  color: rgba(255, 250, 242, 0.56);
 }
 .folio--toss .folio-ghost {
   color: rgba(255, 250, 242, 0.34);
@@ -1409,6 +1422,10 @@ img {
   --halo-bg: rgba(255, 250, 242, 0.78);
   transform: rotate(9deg);
 }
+.halo-mint {
+  --halo-bg: rgba(134, 217, 190, 0.56);
+  transform: rotate(-7deg);
+}
 .halo-pink {
   --halo-bg: rgba(255, 250, 242, 0.65);
   width: clamp(16.5rem, 24vw, 24rem);
@@ -1428,8 +1445,11 @@ img {
 .folio--piles .folio-phone-slot {
   height: clamp(25.5rem, 69svh, 40.5rem);
 }
+.folio--search .folio-phone-slot {
+  height: clamp(24.5rem, 66svh, 39rem);
+}
 .folio--toss .folio-phone-slot {
-  height: clamp(24rem, 64svh, 37.5rem);
+  height: clamp(23rem, 61svh, 36rem);
 }
 .static-phone {
   height: 100%;
@@ -1438,6 +1458,9 @@ img {
 }
 .folio--piles .static-phone {
   transform: rotate(-2.5deg);
+}
+.folio--search .static-phone {
+  transform: rotate(2.2deg);
 }
 .folio--toss .static-phone {
   transform: rotate(-1.5deg);
@@ -1578,6 +1601,59 @@ img {
 .specimen-blur img {
   filter: blur(2.6px) saturate(0.85);
   transform: scale(1.08);
+}
+
+/* Folio 03 artifact: wordless visual-search match pair with viewfinder reticle */
+.search-specimens {
+  margin-top: clamp(1.3rem, 2.8vh, 2.2rem);
+}
+.search-match-pair {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.search-print {
+  position: relative;
+  width: clamp(5.1rem, 8.2vw, 7.3rem);
+  aspect-ratio: 0.78;
+  padding: 5px;
+  border: 1.3px solid var(--ink);
+  border-radius: 2px;
+  background: var(--press);
+  box-shadow: 3px 4px 0 rgba(59, 42, 68, 0.16);
+  will-change: transform;
+}
+.search-print img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 1px solid rgba(59, 42, 68, 0.45);
+}
+.sp-query {
+  background: var(--pink);
+  transform: translate3d(calc((1 - var(--settle)) * -26px), 0, 0) rotate(-4deg);
+}
+.sp-hit {
+  background: var(--mint);
+  transform: translate3d(calc((1 - var(--settle)) * 28px), 0, 0) rotate(3.5deg);
+}
+.sp-reticle {
+  position: absolute;
+  inset: 18% 16%;
+  border: 1.5px solid var(--press);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--ink);
+  pointer-events: none;
+}
+.sp-bridge {
+  width: clamp(1.4rem, 2.6vw, 2.3rem);
+  height: 1.5px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--ink) 0 4px,
+    transparent 4px 8px
+  );
+  transform: scaleX(var(--settle));
 }
 
 /* Folio 03 artifact: BeeVrac split display typography flanking centered phone */
@@ -1740,6 +1816,21 @@ img {
   border-radius: 99px;
   background: var(--mint);
   font-size: 0.85em;
+}
+.app-tab-search {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15em;
+  height: 1.15em;
+  color: var(--ink);
+}
+.app-tab-search svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
 }
 /* Screen 01: Monthly Issues */
 .screen-issues {
@@ -1924,7 +2015,138 @@ img {
   object-fit: cover;
   border: 1px solid #3b2a4444;
 }
-/* Screen 03: Toss Pile */
+/* Screen 03: Offline Search */
+.screen-search {
+  gap: 1.5cqh;
+}
+.app-search-box {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  padding: 1.25cqh 3cqw;
+  border: 1.5px solid var(--ink);
+  background: var(--press);
+  font-size: clamp(0.62rem, 4cqw, 0.82rem);
+  font-weight: 700;
+  color: var(--ink);
+  box-shadow: 2px 2px 0 rgba(59, 42, 68, 0.12);
+}
+.app-search-icon {
+  width: clamp(12px, 5.2cqw, 16px);
+  height: clamp(12px, 5.2cqw, 16px);
+  flex: none;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
+.app-search-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.8cqw;
+}
+.app-search-chip {
+  padding: 0.6cqh 2.6cqw;
+  border: 1.3px solid var(--ink);
+  border-radius: 99px;
+  background: var(--press);
+  color: var(--ink);
+  font: 700 clamp(0.52rem, 3.3cqw, 0.68rem)/1.1 Zen, Arial, sans-serif;
+  cursor: pointer;
+  transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
+}
+.app-search-chip:hover {
+  background: var(--lilac);
+}
+.app-search-chip.is-on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.app-search-chip:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.app-search-meta {
+  font: 700 clamp(0.5rem, 3.2cqw, 0.64rem)/1.1 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+.app-search-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.4cqw;
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+}
+.app-search-tile {
+  margin: 0;
+  aspect-ratio: 0.84;
+  padding: 3px;
+  border: 1.3px solid var(--ink);
+  background: var(--press);
+  overflow: hidden;
+}
+.app-search-cta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 1.6cqh 3.2cqw;
+  font: 400 clamp(0.56rem, 3.6cqw, 0.74rem)/1 var(--display);
+}
+.app-search-cta span:last-child {
+  font: 700 clamp(0.48rem, 3cqw, 0.6rem)/1 var(--mono);
+  text-transform: uppercase;
+  color: var(--mint);
+}
+.app-search-tile[hidden] {
+  display: none;
+}
+.app-search-tile.ink-pink {
+  background: var(--pink);
+}
+.app-search-tile.ink-mint {
+  background: var(--mint);
+}
+.app-search-tile.ink-lilac {
+  background: var(--lilac);
+}
+.app-search-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 1px solid rgba(59, 42, 68, 0.35);
+}
+.app-index-foot {
+  margin-top: auto;
+  display: grid;
+  gap: 0.9cqh;
+}
+.app-index-track {
+  height: 1.35cqh;
+  min-height: 7px;
+  border: 1.3px solid var(--ink);
+  background: var(--press);
+  overflow: hidden;
+}
+.app-index-fill {
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--mint) 0 5px,
+    var(--ink) 5px 7px
+  );
+}
+.app-index-note {
+  font-size: clamp(0.5rem, 3.1cqw, 0.64rem);
+  font-weight: 700;
+  color: var(--secondary);
+  line-height: 1.25;
+}
+/* Screen 04: Toss Pile */
 .app-sub {
   font-size: clamp(0.58rem, 3.8cqw, 0.76rem);
   font-weight: 700;
@@ -2362,6 +2584,7 @@ footer {
   }
   .folio-phone-slot,
   .folio--piles .folio-phone-slot,
+  .folio--search .folio-phone-slot,
   .folio--toss .folio-phone-slot {
     height: clamp(26rem, 98vw, 33rem);
   }
@@ -2373,7 +2596,8 @@ footer {
     gap: 0.6rem;
   }
   .stamp-card,
-  .specimen {
+  .specimen,
+  .search-print {
     width: clamp(4.3rem, 23vw, 5.8rem);
   }
   .toss-split-head {
@@ -2454,26 +2678,31 @@ footer {
     height: clamp(17rem, 52svh, 26rem);
   }
   .inside-folios {
-    --stack-step: 2.75rem;
+    --stack-step: 2.55rem;
   }
   .folio-spine {
-    min-height: 44px;
+    min-height: 41px;
   }
   .folio-phone-slot {
-    height: clamp(22rem, 68svh, 35rem);
+    height: clamp(22rem, 66svh, 35rem);
   }
   .folio--piles .folio-phone-slot {
-    height: clamp(21rem, 64svh, 33rem);
+    height: clamp(21rem, 62svh, 33rem);
+  }
+  .folio--search .folio-phone-slot {
+    height: clamp(20rem, 59svh, 31rem);
   }
   .folio--toss .folio-phone-slot {
-    height: clamp(20rem, 60svh, 31rem);
+    height: clamp(19rem, 56svh, 29rem);
   }
   .issue-stamps,
-  .pile-specimens {
+  .pile-specimens,
+  .search-specimens {
     margin-top: 0.95rem;
   }
   .stamp-card,
-  .specimen {
+  .specimen,
+  .search-print {
     width: clamp(4.2rem, 6.2vw, 5.4rem);
   }
   .edition-phone-slot {
@@ -2506,6 +2735,8 @@ footer {
   .edition-static-phone,
   .folio-surface,
   .specimen,
+  .search-print,
+  .sp-bridge,
   .toss-split-head .split-left,
   .toss-split-head .split-right {
     transform: none !important;
