@@ -14,7 +14,7 @@
       content="Keep the good ones. Flip through four photos and get a feel for Hazusu, an offline photo sorter for Android."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="./share.jpg" />
+    <meta property="og:image" content="https://hazusu.vercel.app/share.jpg" />
     <title>Hazusu · The camera roll clean-out zine</title>
     <link rel="icon" type="image/png" href="./hanko.png" />
     <link rel="preload" href="./fonts/dela.woff2" as="font" type="font/woff2" crossorigin />
@@ -44,6 +44,9 @@
       </symbol>
       <symbol id="download" viewBox="0 0 24 24">
         <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M4 19h16" stroke-linecap="round" />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.5 4.5L19 7.5" stroke-linecap="round" />
       </symbol>
     </svg>
     <header class="masthead" id="cover">
@@ -906,7 +909,7 @@
                                   <div class="app-index-fill"></div>
                                 </div>
                                 <span class="app-index-note"
-                                  >Indexed on this phone. Nothing is uploaded.</span
+                                  >Prepared on this phone. Nothing is uploaded.</span
                                 >
                               </div>
                             </div>
@@ -1063,6 +1066,269 @@
           </article>
 
           <div class="folio-tail" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <div class="beyond-strip" aria-hidden="true">
+        <div class="beyond-strip-type">
+          <span>Memories<b>✶</b>Crop to find<b>✶</b>1080p Compress<b>✶</b>Clean share<b>✶</b></span>
+          <span>Memories<b>✶</b>Crop to find<b>✶</b>1080p Compress<b>✶</b>Clean share<b>✶</b></span>
+          <span>Memories<b>✶</b>Crop to find<b>✶</b>1080p Compress<b>✶</b>Clean share<b>✶</b></span>
+        </div>
+      </div>
+
+      <section class="beyond" id="beyond" data-active="crop" aria-labelledby="beyond-title">
+        <div class="beyond-stage-wrap">
+          <div class="beyond-backdrop" aria-hidden="true">
+            <div class="beyond-grid-bg"></div>
+            <div class="beyond-ghost-track">
+              <span class="beyond-ghost is-current" data-ghost="crop">Crop</span>
+              <span class="beyond-ghost" data-ghost="memories">Memory</span>
+              <span class="beyond-ghost" data-ghost="toolkit">Clean</span>
+            </div>
+          </div>
+
+          <div class="measure beyond-layout">
+            <div class="beyond-stage">
+              <span class="beyond-halo" aria-hidden="true"></span>
+              <div class="beyond-props" aria-hidden="true">
+                <figure class="beyond-prop beyond-prop--memory">
+                  <img
+                    src="./photos/side-street-280.webp"
+                    alt=""
+                    width="280"
+                    height="374"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>1 yr ago</span>
+                </figure>
+                <div class="beyond-prop beyond-prop--ticket">
+                  <span class="bp-top">420 → 58 MB</span>
+                  <div class="bp-tags">
+                    <span class="bp-cut">EXIF</span>
+                    <span class="bp-ok">Clean</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="beyond-phone-slot" id="beyond-phone-slot">
+                <div class="static-phone beyond-static-phone">
+                  <div class="phone">
+                    <div class="phone-glass" id="beyond-phone-host">
+                      <div class="phone-screen app-screen screen-beyond" data-screen="beyond">
+                        <div class="beyond-views">
+                          <!-- View 01: Crop to find -->
+                          <div class="beyond-view bv-crop is-active" data-beyond-view="crop">
+                            <div class="app-head-bar">
+                              <span>CROP AREA</span><span>OFFLINE</span>
+                            </div>
+                            <div class="phone-crop-stage">
+                              <img
+                                src="./photos/corner-store-480.webp"
+                                srcset="
+                                  ./photos/corner-store-280.webp 280w,
+                                  ./photos/corner-store-480.webp 480w,
+                                  ./photos/corner-store.webp     918w
+                                "
+                                sizes="(max-width: 720px) 220px, 280px"
+                                alt="Sunlit Tokyo corner store with red vending machines"
+                                width="918"
+                                height="1350"
+                                loading="lazy"
+                                decoding="async"
+                              />
+                              <div
+                                class="phone-crop-reticle"
+                                id="phone-crop-reticle"
+                                style="left: 50%; top: 50%; width: 28%; height: 43%"
+                                aria-hidden="true"
+                              >
+                                <span class="h-corner hc-tl"></span>
+                                <span class="h-corner hc-tr"></span>
+                                <span class="h-corner hc-bl"></span>
+                                <span class="h-corner hc-br"></span>
+                                <span class="h-edge he-t"></span>
+                                <span class="h-edge he-b"></span>
+                                <span class="h-edge he-l"></span>
+                                <span class="h-edge he-r"></span>
+                              </div>
+                            </div>
+                            <div class="phone-crop-matches" id="phone-crop-matches">
+                              <strong class="phone-crop-title">Red vending machine</strong>
+                              <div class="phone-crop-thumbs">
+                                <figure class="phone-crop-thumb">
+                                  <img
+                                    src="./photos/side-street-280.webp"
+                                    alt="Red drinks machine down a blue side street"
+                                    width="280"
+                                    height="374"
+                                    loading="lazy"
+                                    decoding="async"
+                                  />
+                                  <span aria-hidden="true">96%</span>
+                                </figure>
+                                <figure class="phone-crop-thumb">
+                                  <img
+                                    src="./photos/corner-store-280.webp"
+                                    alt="Sunlit corner store vending machines"
+                                    width="280"
+                                    height="412"
+                                    loading="lazy"
+                                    decoding="async"
+                                  />
+                                  <span aria-hidden="true">Oct</span>
+                                </figure>
+                              </div>
+                            </div>
+                            <div class="phone-crop-cta" id="phone-crop-cta">
+                              <span>Search this area</span>
+                              <span>2 hits</span>
+                            </div>
+                          </div>
+
+                          <!-- View 02: Full-colour Memories -->
+                          <div class="beyond-view bv-memories" data-beyond-view="memories" hidden>
+                            <div class="app-head-bar">
+                              <span>MEMORIES</span><span>FULL COLOUR</span>
+                            </div>
+                            <strong class="app-display">Flashback</strong>
+                            <figure class="phone-mem-card" id="phone-mem-card">
+                              <img
+                                id="phone-mem-img"
+                                src="./photos/side-street-480.webp"
+                                srcset="
+                                  ./photos/side-street-280.webp 280w,
+                                  ./photos/side-street-480.webp 480w,
+                                  ./photos/side-street.webp     840w
+                                "
+                                sizes="(max-width: 720px) 220px, 280px"
+                                alt="Full-colour flashback of a red vending machine down a blue Tokyo side street"
+                                width="840"
+                                height="1121"
+                                loading="lazy"
+                                decoding="async"
+                              />
+                              <div class="phone-mem-overlay">
+                                <span class="phone-mem-badge" id="phone-mem-badge"
+                                  >On this day</span
+                                >
+                                <div class="phone-mem-cap">
+                                  <b>1 YEAR AGO</b>
+                                  <span>42 photos · Faves &amp; trips</span>
+                                </div>
+                              </div>
+                            </figure>
+                            <div class="phone-autoclean-bar" id="phone-autoclean-bar">
+                              <span>Look-alike set</span>
+                              <span class="phone-autoclean-pill">Auto-clean →</span>
+                            </div>
+                          </div>
+
+                          <!-- View 03: Compress & Clean share -->
+                          <div class="beyond-view bv-toolkit" data-beyond-view="toolkit" hidden>
+                            <div class="app-head-bar">
+                              <span>OFFLINE TOOLS</span><span>LOCAL</span>
+                            </div>
+                            <strong class="app-display">Shrink</strong>
+                            <figure class="phone-video-card" id="phone-video-card">
+                              <img
+                                src="./photos/side-street-480.webp"
+                                srcset="
+                                  ./photos/side-street-280.webp 280w,
+                                  ./photos/side-street-480.webp 480w
+                                "
+                                sizes="(max-width: 720px) 220px, 280px"
+                                alt="Sample Tokyo street video clip ready to compress"
+                                width="840"
+                                height="1121"
+                                loading="lazy"
+                                decoding="async"
+                              />
+                              <span class="phone-video-play" aria-hidden="true"></span>
+                              <span class="phone-video-dur">0:42 · 4K</span>
+                            </figure>
+                            <div class="phone-compress-opts">
+                              <div class="phone-tier is-on" data-tier="1080">
+                                <strong>Balanced · 1080p</strong>
+                                <span>118 MB</span>
+                              </div>
+                              <div class="phone-tier" data-tier="720">
+                                <strong>Small · 720p</strong>
+                                <span>58 MB</span>
+                              </div>
+                            </div>
+                            <div class="phone-size-bar">
+                              <div class="phone-size-track" aria-hidden="true">
+                                <div
+                                  class="phone-size-fill"
+                                  id="phone-compress-fill"
+                                  style="--fill: 0.28"
+                                ></div>
+                              </div>
+                              <span class="phone-size-readout" id="phone-compress-readout"
+                                >420 → 118 MB</span
+                              >
+                            </div>
+                            <div class="phone-clean-card">
+                              <span class="phone-clean-label">Clean share</span>
+                              <div class="phone-exif-row">
+                                <span class="exif-tag is-cut" id="exif-gps" style="--strike: 1"
+                                  >GPS</span
+                                >
+                                <span class="exif-tag is-cut" id="exif-meta" style="--strike: 1"
+                                  >EXIF</span
+                                >
+                                <span class="exif-tag is-ok" id="exif-clean"
+                                  ><svg class="icon" aria-hidden="true"><use href="#check" /></svg
+                                  >Clean</span
+                                >
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <span class="phone-home"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="beyond-editorial">
+              <p class="eyeline">
+                <span class="ink-key" aria-hidden="true"><i></i><i></i><i></i></span>More offline
+              </p>
+              <h2 id="beyond-title">Beyond <span>the sort.</span></h2>
+
+              <ol class="beyond-steps" aria-label="Offline features">
+                <li class="beyond-step is-active" data-step="crop">
+                  <span class="bs-rail" aria-hidden="true"><i class="bs-rail-fill"></i></span>
+                  <span class="bs-num">01</span>
+                  <div class="bs-body">
+                    <span class="bs-title">Crop to find</span>
+                    <span class="bs-sub">Faces, objects, dates, videos.</span>
+                  </div>
+                </li>
+                <li class="beyond-step" data-step="memories">
+                  <span class="bs-rail" aria-hidden="true"><i class="bs-rail-fill"></i></span>
+                  <span class="bs-num">02</span>
+                  <div class="bs-body">
+                    <span class="bs-title">Full-colour Memories</span>
+                    <span class="bs-sub">Flashbacks, faves, and Auto-clean.</span>
+                  </div>
+                </li>
+                <li class="beyond-step" data-step="toolkit">
+                  <span class="bs-rail" aria-hidden="true"><i class="bs-rail-fill"></i></span>
+                  <span class="bs-num">03</span>
+                  <div class="bs-body">
+                    <span class="bs-title">Compress &amp; Clean share</span>
+                    <span class="bs-sub">1080p/720p shrink. No EXIF.</span>
+                  </div>
+                </li>
+              </ol>
+            </div>
+          </div>
         </div>
       </section>
 

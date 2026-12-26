@@ -91,6 +91,41 @@ const folioSpines = [...insideFoliosEl.querySelectorAll('.folio-spine')]
 const noteHosts = [0, 1, 2, 3].map((i) => document.querySelector(`[data-note-host="${i}"]`))
 const noteScreens = [0, 1, 2, 3].map((i) => document.querySelector(`[data-screen="note-${i}"]`))
 
+// 3 scroll-driven chapters inside #beyond Darkroom Showcase (zero click UI)
+const beyondChapters = [
+  { key: 'crop', glow: [255, 158, 196, 0.28], rz: -2.8, ry: 9.5, rx: 2.0 },
+  { key: 'memories', glow: [134, 217, 190, 0.28], rz: -1.4, ry: 7.0, rx: 3.2 },
+  { key: 'toolkit', glow: [207, 196, 236, 0.3], rz: -3.6, ry: 11.2, rx: 1.4 },
+]
+
+const beyondSection = document.querySelector('#beyond')
+const beyondStageWrap = beyondSection?.querySelector('.beyond-stage-wrap')
+const beyondStrip = document.querySelector('.beyond-strip-type')
+const beyondGridBg = beyondSection?.querySelector('.beyond-grid-bg')
+const beyondGhosts = [...(beyondSection?.querySelectorAll('.beyond-ghost') || [])]
+const beyondHalo = beyondSection?.querySelector('.beyond-halo')
+const beyondPropMem = beyondSection?.querySelector('.beyond-prop--memory')
+const beyondPropTicket = beyondSection?.querySelector('.beyond-prop--ticket')
+const beyondSteps = [...(beyondSection?.querySelectorAll('.beyond-step') || [])]
+const beyondPhoneSlot = document.querySelector('#beyond-phone-slot')
+const beyondMobileRig = beyondPhoneSlot?.querySelector('.beyond-static-phone')
+const beyondPhoneHost = document.querySelector('#beyond-phone-host')
+const beyondScreen = document.querySelector('.screen-beyond')
+const beyondViews = [...(beyondScreen?.querySelectorAll('[data-beyond-view]') || [])]
+const beyondCropReticle = document.querySelector('#phone-crop-reticle')
+const beyondCropMatches = document.querySelector('#phone-crop-matches')
+const beyondCropCta = document.querySelector('#phone-crop-cta')
+const beyondMemImg = document.querySelector('#phone-mem-img')
+const beyondMemBadge = document.querySelector('#phone-mem-badge')
+const beyondAutoclean = document.querySelector('#phone-autoclean-bar')
+const beyondVideoCard = document.querySelector('#phone-video-card')
+const beyondTiers = [...(beyondScreen?.querySelectorAll('[data-tier]') || [])]
+const beyondCompressFill = document.querySelector('#phone-compress-fill')
+const beyondCompressReadout = document.querySelector('#phone-compress-readout')
+const beyondExifGps = document.querySelector('#exif-gps')
+const beyondExifMeta = document.querySelector('#exif-meta')
+const beyondExifClean = document.querySelector('#exif-clean')
+
 const editionSection = document.querySelector('#edition')
 const editionPhoneSlot = document.querySelector('#edition-phone-slot')
 const editionNotesHost = document.querySelector('#edition-notes-host')
@@ -100,7 +135,7 @@ const deviceRig = document.querySelector('#device-rig')
 const deviceGlass = document.querySelector('#device-glass')
 const deviceHomeBar = deviceGlass.querySelector('.phone-home')
 
-const allScreens = [swipeScreen, ...noteScreens, notesScreen]
+const allScreens = [swipeScreen, ...noteScreens, beyondScreen, notesScreen].filter(Boolean)
 
 let lenis
 let continuous = false
@@ -127,6 +162,21 @@ let movesScale = 1
 let insideStart = 0
 let folioGeom = []
 let foliosReleaseY = 1
+let viewportH = 1
+
+let pinnedBeyond = false
+let beyondStart = 0
+let beyondRange = 1
+let beyondEnd = 0
+let beyondHeight = 1
+let beyondSlotX = 0
+let beyondSlotY = 0
+let beyondSlotDocX = 0
+let beyondSlotDocY = 0
+let beyondScale = 1
+let beyondDockY = 0
+let beyondReleaseY = 0
+let lastBeyondChapter = ''
 
 let editionTop = 0
 let editionDockY = 0
@@ -156,6 +206,9 @@ function mountContinuousScreens(enable) {
     noteScreens.forEach((screen, i) => {
       noteHosts[i].insertBefore(screen, noteHosts[i].querySelector('.phone-home'))
     })
+    if (beyondScreen && beyondPhoneHost) {
+      beyondPhoneHost.insertBefore(beyondScreen, beyondPhoneHost.querySelector('.phone-home'))
+    }
     editionNotesHost.insertBefore(notesScreen, editionNotesHost.querySelector('.phone-home'))
     for (const screen of allScreens) {
       screen.classList.remove('is-active', 'is-visible', 'is-interactive')
@@ -184,7 +237,10 @@ function blendScreens(baseName, nextName, progress) {
     const isNext = nextName && name === nextName && t > 0.002
 
     screen.classList.toggle('is-active', name === dominant)
-    screen.classList.toggle('is-interactive', (name === 'notes' || name === 'note-2') && isInteractive(name))
+    screen.classList.toggle(
+      'is-interactive',
+      (name === 'notes' || name === 'note-2') && isInteractive(name),
+    )
 
     if (isNext) {
       screen.classList.add('is-visible')
@@ -268,14 +324,304 @@ function updateFolios(y) {
 
   // Folio 04 (Toss pile): BeeVrac split headline converges around centered phone + prints fan open
   const f3 = folios[3]
-  const ghost3 = lerp(-48, 48, clamp((y - g3.enterY) / Math.max(1, editionDockY - g3.enterY), 0, 1))
+  const ghost3 = lerp(-48, 48, clamp((y - g3.enterY) / Math.max(1, beyondStart - g3.enterY), 0, 1))
   const split3 = smootherstep(clamp((p23 - 0.14) / 0.78, 0, 1))
-  f3.style.setProperty('--recede-scale', '1')
-  f3.style.setProperty('--recede-y', '0px')
-  f3.style.setProperty('--veil', '0')
+  const beyondRise = clamp((y - (beyondStart - viewportH)) / Math.max(1, viewportH), 0, 1)
+  const eBeyond = smootherstep(beyondRise)
+  f3.style.setProperty('--recede-scale', (1 - eBeyond * 0.034).toFixed(4))
+  f3.style.setProperty('--recede-y', (-eBeyond * 4).toFixed(1) + 'px')
+  f3.style.setProperty('--veil', (eBeyond * 0.1).toFixed(3))
   f3.style.setProperty('--ghost-x', ghost3.toFixed(1) + 'px')
   f3.style.setProperty('--split', split3.toFixed(3))
   f3.style.setProperty('--fan', (0.45 + split3 * 0.55).toFixed(3))
+}
+
+function clearBeyondMotion() {
+  if (beyondStrip) beyondStrip.style.transform = ''
+  if (beyondGridBg) beyondGridBg.style.transform = ''
+  if (beyondHalo) {
+    beyondHalo.style.transform = ''
+    beyondHalo.style.removeProperty('--beyond-glow')
+  }
+  if (beyondPropMem) beyondPropMem.style.transform = ''
+  if (beyondPropTicket) beyondPropTicket.style.transform = ''
+  if (beyondMobileRig) beyondMobileRig.style.transform = ''
+  for (const ghost of beyondGhosts) {
+    ghost.style.transform = ''
+    ghost.style.opacity = ''
+  }
+  for (const step of beyondSteps) {
+    step.style.removeProperty('--step-p')
+  }
+  if (beyondCropReticle) {
+    beyondCropReticle.style.left = '50%'
+    beyondCropReticle.style.top = '50%'
+    beyondCropReticle.style.width = '28%'
+    beyondCropReticle.style.height = '43%'
+  }
+  if (beyondCropMatches) {
+    beyondCropMatches.style.opacity = ''
+    beyondCropMatches.style.transform = ''
+  }
+  if (beyondCropCta) beyondCropCta.style.transform = ''
+  if (beyondMemImg) beyondMemImg.style.transform = ''
+  if (beyondMemBadge) {
+    beyondMemBadge.style.opacity = ''
+    beyondMemBadge.style.transform = ''
+  }
+  if (beyondAutoclean) {
+    beyondAutoclean.style.opacity = ''
+    beyondAutoclean.style.transform = ''
+  }
+  if (beyondVideoCard) beyondVideoCard.style.transform = ''
+  if (beyondCompressFill) beyondCompressFill.style.setProperty('--fill', '0.28')
+  if (beyondCompressReadout) beyondCompressReadout.textContent = '420 → 118 MB'
+  if (beyondExifGps) beyondExifGps.style.setProperty('--strike', '1')
+  if (beyondExifMeta) beyondExifMeta.style.setProperty('--strike', '1')
+  if (beyondExifClean) {
+    beyondExifClean.style.opacity = ''
+    beyondExifClean.style.transform = ''
+  }
+}
+
+function showStaticBeyond() {
+  if (!beyondSection || !beyondScreen) return
+  lastBeyondChapter = 'crop'
+  beyondSection.dataset.active = 'crop'
+  clearBeyondMotion()
+  for (let i = 0; i < beyondGhosts.length; i++) {
+    const on = beyondGhosts[i].dataset.ghost === 'crop'
+    beyondGhosts[i].classList.toggle('is-current', on)
+    beyondGhosts[i].style.opacity = on ? '1' : '0'
+  }
+  for (let i = 0; i < beyondSteps.length; i++) {
+    const on = i === 0
+    beyondSteps[i].classList.toggle('is-active', on)
+    beyondSteps[i].classList.remove('is-done')
+    beyondSteps[i].style.setProperty('--step-p', on ? '1' : '0')
+  }
+  for (let i = 0; i < beyondViews.length; i++) {
+    const on = beyondViews[i].dataset.beyondView === 'crop'
+    beyondViews[i].hidden = !on
+    beyondViews[i].classList.toggle('is-active', on)
+    beyondViews[i].style.opacity = ''
+    beyondViews[i].style.transform = ''
+    beyondViews[i].style.zIndex = on ? '2' : '0'
+  }
+  for (const tier of beyondTiers) {
+    tier.classList.toggle('is-on', tier.dataset.tier === '1080')
+  }
+}
+
+function renderBeyondTimeline(y) {
+  if (!beyondSection || reducedMotion.matches) return
+
+  // Continuous background motion across approach, pinned playback, and exit
+  const bgP = clamp((y - (beyondStart - viewportH)) / Math.max(1, beyondHeight + viewportH), 0, 1)
+  const bgS = smootherstep(bgP)
+
+  if (beyondStrip) {
+    beyondStrip.style.transform = 'translate3d(' + (-220 + bgP * 200).toFixed(1) + 'px, 0, 0)'
+  }
+  if (beyondGridBg) {
+    beyondGridBg.style.transform =
+      'translate3d(' +
+      lerp(-24, 24, bgP).toFixed(1) +
+      'px, ' +
+      lerp(28, -28, bgP).toFixed(1) +
+      'px, 0)'
+  }
+  if (beyondPropMem) {
+    beyondPropMem.style.transform =
+      'translate3d(0, ' +
+      lerp(32, -26, bgS).toFixed(1) +
+      'px, 0) rotate(' +
+      lerp(-13, -5, bgS).toFixed(2) +
+      'deg)'
+  }
+  if (beyondPropTicket) {
+    beyondPropTicket.style.transform =
+      'translate3d(0, ' +
+      lerp(38, -22, bgS).toFixed(1) +
+      'px, 0) rotate(' +
+      lerp(11, 3, bgS).toFixed(2) +
+      'deg)'
+  }
+
+  if (!pinnedBeyond) return
+
+  const pos = clamp((y - beyondStart) / Math.max(1, beyondRange), 0, 1) * beyondChapters.length
+  const index = Math.min(Math.floor(pos), beyondChapters.length - 1)
+  const local = pos - index
+  const hasNext = index < beyondChapters.length - 1
+  const handoff = hasNext ? smootherstep(clamp((local - 0.72) / 0.28, 0, 1)) : 0
+  const activeIdx = hasNext && handoff >= 0.5 ? index + 1 : index
+  const chA = beyondChapters[index]
+  const chB = hasNext ? beyondChapters[index + 1] : chA
+
+  if (chA.key !== lastBeyondChapter || beyondSection.dataset.active !== beyondChapters[activeIdx].key) {
+    lastBeyondChapter = chA.key
+    beyondSection.dataset.active = beyondChapters[activeIdx].key
+  }
+
+  // Halo rotation, breathing scale, and RGB-interpolated glow across chapters
+  if (beyondHalo) {
+    const gA = chA.glow
+    const gB = chB.glow
+    beyondHalo.style.setProperty(
+      '--beyond-glow',
+      'rgba(' +
+        Math.round(lerp(gA[0], gB[0], handoff)) +
+        ',' +
+        Math.round(lerp(gA[1], gB[1], handoff)) +
+        ',' +
+        Math.round(lerp(gA[2], gB[2], handoff)) +
+        ',' +
+        lerp(gA[3], gB[3], handoff).toFixed(3) +
+        ')',
+    )
+    const haloRot = lerp(-16, 14, bgS)
+    const haloScale = 0.94 + Math.sin(bgP * Math.PI) * 0.14
+    beyondHalo.style.transform =
+      'rotate(' + haloRot.toFixed(2) + 'deg) scale(' + haloScale.toFixed(3) + ')'
+  }
+
+  // Right-column scroll-focused rows + vertical rail progress
+  for (let i = 0; i < beyondSteps.length; i++) {
+    const step = beyondSteps[i]
+    const segP = clamp(pos - i, 0, 1)
+    const isDone = i < activeIdx
+    const isAct = i === activeIdx
+    step.classList.toggle('is-done', isDone)
+    step.classList.toggle('is-active', isAct)
+    step.style.setProperty('--step-p', (isDone ? 1 : segP).toFixed(4))
+  }
+
+  // Giant background watermark words crossfade & glide horizontally
+  const ghostOut = smootherstep(clamp(handoff / 0.52, 0, 1))
+  const ghostIn = smootherstep(clamp((handoff - 0.42) / 0.58, 0, 1))
+  const glideX = lerp(90, -90, bgS)
+  for (let i = 0; i < beyondGhosts.length; i++) {
+    const g = beyondGhosts[i]
+    if (i === index) {
+      const op = 1 - ghostOut
+      g.classList.toggle('is-current', op > 0.02)
+      g.style.opacity = op.toFixed(3)
+      g.style.transform =
+        'translate3d(' + (glideX - ghostOut * 54).toFixed(1) + 'px, 0, 0) scale(' + (1 - ghostOut * 0.05).toFixed(3) + ')'
+    } else if (hasNext && i === index + 1 && ghostIn > 0.002) {
+      g.classList.add('is-current')
+      g.style.opacity = ghostIn.toFixed(3)
+      g.style.transform =
+        'translate3d(' + (glideX + (1 - ghostIn) * 54).toFixed(1) + 'px, 0, 0) scale(' + (0.95 + ghostIn * 0.05).toFixed(3) + ')'
+    } else {
+      g.classList.remove('is-current')
+      g.style.opacity = '0'
+      g.style.transform = 'translate3d(' + glideX.toFixed(1) + 'px, 0, 0) scale(0.95)'
+    }
+  }
+
+  // Overlapping scroll-scrubbed in-phone view crossfades (zero blank gap)
+  for (let i = 0; i < beyondViews.length; i++) {
+    const v = beyondViews[i]
+    v.hidden = false
+    if (hasNext && i === index + 1 && handoff > 0.002) {
+      v.classList.toggle('is-active', handoff >= 0.5)
+      v.style.zIndex = '2'
+      v.style.opacity = handoff.toFixed(3)
+      v.style.transform =
+        'translate3d(0, ' +
+        ((1 - handoff) * 20).toFixed(1) +
+        'px, 0) scale(' +
+        (0.974 + handoff * 0.026).toFixed(4) +
+        ')'
+    } else if (i === index) {
+      v.classList.toggle('is-active', handoff < 0.5)
+      v.style.zIndex = '1'
+      v.style.opacity = hasNext ? (1 - handoff * 0.25).toFixed(3) : '1'
+      v.style.transform = hasNext
+        ? 'translate3d(0, ' +
+          (-handoff * 12).toFixed(1) +
+          'px, 0) scale(' +
+          (1 - handoff * 0.035).toFixed(4) +
+          ')'
+        : 'none'
+    } else {
+      v.classList.remove('is-active')
+      v.style.zIndex = '0'
+      v.style.opacity = '0'
+      v.style.transform = 'none'
+    }
+  }
+
+  // Beat 01: Crop reticle tightens from wide box onto red vending machine + matches rise
+  const pCrop = clamp(pos, 0, 1)
+  const lockE = smootherstep(clamp((pCrop - 0.06) / 0.54, 0, 1))
+  if (beyondCropReticle) {
+    beyondCropReticle.style.left = lerp(18, 50, lockE).toFixed(2) + '%'
+    beyondCropReticle.style.top = lerp(20, 50, lockE).toFixed(2) + '%'
+    beyondCropReticle.style.width = lerp(66, 28, lockE).toFixed(2) + '%'
+    beyondCropReticle.style.height = lerp(62, 43, lockE).toFixed(2) + '%'
+  }
+  const matchE = smootherstep(clamp((pCrop - 0.24) / 0.44, 0, 1))
+  if (beyondCropMatches) {
+    beyondCropMatches.style.opacity = (0.54 + matchE * 0.46).toFixed(3)
+    beyondCropMatches.style.transform =
+      'translate3d(0, ' + ((1 - matchE) * 14).toFixed(1) + 'px, 0)'
+  }
+  if (beyondCropCta) {
+    const ctaPop = 0.96 + matchE * 0.04
+    beyondCropCta.style.transform = 'scale(' + ctaPop.toFixed(3) + ')'
+  }
+
+  // Beat 02: Full-colour Memories Ken Burns settle + "On this day" pop + Auto-clean rise
+  const pMem = clamp(pos - 1, 0, 1)
+  const memZoom = smootherstep(pMem)
+  if (beyondMemImg) {
+    beyondMemImg.style.transform = 'scale(' + lerp(1.13, 1.0, memZoom).toFixed(4) + ')'
+  }
+  const badgeE = smootherstep(clamp((pMem - 0.08) / 0.34, 0, 1))
+  if (beyondMemBadge) {
+    beyondMemBadge.style.opacity = (0.35 + badgeE * 0.65).toFixed(3)
+    beyondMemBadge.style.transform =
+      'translate3d(0, ' + ((1 - badgeE) * -8).toFixed(1) + 'px, 0) scale(' + (0.92 + badgeE * 0.08).toFixed(3) + ')'
+  }
+  const cleanBarE = smootherstep(clamp((pMem - 0.22) / 0.4, 0, 1))
+  if (beyondAutoclean) {
+    beyondAutoclean.style.opacity = (0.25 + cleanBarE * 0.75).toFixed(3)
+    beyondAutoclean.style.transform =
+      'translate3d(0, ' + ((1 - cleanBarE) * 14).toFixed(1) + 'px, 0)'
+  }
+
+  // Beat 03: Video compression bar shrinks 420 -> 118 MB (1080p) -> 58 MB (720p) + EXIF strike + Clean pop
+  const pTool = clamp(pos - 2, 0, 1)
+  const to1080 = smootherstep(clamp(pTool / 0.32, 0, 1))
+  const to720 = smootherstep(clamp((pTool - 0.38) / 0.34, 0, 1))
+  const fillVal = lerp(0.92, 0.28, to1080) - (0.28 - 0.14) * to720
+  if (beyondCompressFill) {
+    beyondCompressFill.style.setProperty('--fill', fillVal.toFixed(3))
+  }
+  if (beyondVideoCard) {
+    beyondVideoCard.style.transform =
+      'scale(' + lerp(lerp(1.0, 0.96, to1080), 0.93, to720).toFixed(3) + ')'
+  }
+  const use720 = pTool >= 0.46
+  for (const tier of beyondTiers) {
+    tier.classList.toggle('is-on', (tier.dataset.tier === '720') === use720)
+  }
+  if (beyondCompressReadout) {
+    const targetMb = Math.round(lerp(lerp(420, 118, to1080), 58, to720))
+    beyondCompressReadout.textContent = '420 → ' + targetMb + ' MB'
+  }
+  const strike1 = smootherstep(clamp((pTool - 0.36) / 0.22, 0, 1))
+  const strike2 = smootherstep(clamp((pTool - 0.48) / 0.22, 0, 1))
+  if (beyondExifGps) beyondExifGps.style.setProperty('--strike', strike1.toFixed(3))
+  if (beyondExifMeta) beyondExifMeta.style.setProperty('--strike', strike2.toFixed(3))
+  const cleanPop = smootherstep(clamp((pTool - 0.62) / 0.26, 0, 1))
+  if (beyondExifClean) {
+    beyondExifClean.style.opacity = (0.35 + cleanPop * 0.65).toFixed(3)
+    beyondExifClean.style.transform = 'scale(' + (0.9 + cleanPop * 0.1).toFixed(3) + ')'
+  }
 }
 
 function setupCoverRoll() {
@@ -697,6 +1043,8 @@ function computeTargets(y) {
     }
   }
 
+  renderBeyondTimeline(y)
+
   if (continuous && folioGeom.length === 4) {
     const [g0, g1, g2, g3] = folioGeom
     const keepTilt = moves.keep
@@ -849,20 +1197,62 @@ function computeTargets(y) {
       targetPose.ry = folioTilts[3].ry
       targetPose.rx = folioTilts[3].rx + breathe * 0.9
       blendScreens('note-3', null, 0)
-    } else if (y < editionDockY) {
-      // Folio 04 (Center) -> Android Edition (Right):
-      // C1-continuous velocity match directly into (editionSlotDocY - y) so docking has zero abrupt stop!
-      const raw = clamp((y - foliosReleaseY) / Math.max(1, editionDockY - foliosReleaseY), 0, 1)
+    } else if (y < (pinnedBeyond ? beyondStart : beyondDockY)) {
+      // C¹ continuous flight: Folio 04 (Center) -> #beyond (Left)
+      const enterEnd = pinnedBeyond ? beyondStart : beyondDockY
+      const destX = pinnedBeyond ? beyondSlotX : beyondSlotDocX
+      const destY = pinnedBeyond ? beyondSlotY : beyondSlotDocY - y
+      const raw = clamp((y - foliosReleaseY) / Math.max(1, enterEnd - foliosReleaseY), 0, 1)
       const ease = smootherstep(raw)
       const bank = Math.sin(ease * Math.PI)
+      const bTilt = beyondChapters[0]
 
-      targetPose.cx = lerp(g3.slotX, editionSlotDocX, ease)
-      targetPose.cy = lerp(g3.slotY, editionSlotDocY - y, ease)
-      targetPose.s = lerp(g3.slotScale, editionScale, ease)
-      targetPose.rz = lerp(folioTilts[3].rz, editionTilt.rz, ease) + bank * 5.5
-      targetPose.ry = lerp(folioTilts[3].ry, editionTilt.ry, ease) - bank * 10
-      targetPose.rx = lerp(folioTilts[3].rx, editionTilt.rx, ease) + bank * 3
-      blendScreens('note-3', 'notes', clamp((raw - 0.16) / 0.64))
+      targetPose.cx = lerp(g3.slotX, destX, ease)
+      targetPose.cy = lerp(g3.slotY, destY, ease) - bank * 28
+      targetPose.s = lerp(g3.slotScale, beyondScale, ease) * (1 + bank * 0.024)
+      targetPose.rz = lerp(folioTilts[3].rz, bTilt.rz, ease) - bank * 6
+      targetPose.ry = lerp(folioTilts[3].ry, bTilt.ry, ease) + bank * 12
+      targetPose.rx = lerp(folioTilts[3].rx, bTilt.rx, ease) + bank * 3.5
+      blendScreens('note-3', 'beyond', clamp((raw - 0.16) / 0.64))
+    } else if (y <= (pinnedBeyond ? beyondEnd : beyondReleaseY)) {
+      // Pinned 1:1 in #beyond left column across 3 scroll-driven chapters
+      const holdStart = pinnedBeyond ? beyondStart : beyondDockY
+      const holdEnd = pinnedBeyond ? beyondEnd : beyondReleaseY
+      const pos = pinnedBeyond
+        ? clamp((y - holdStart) / Math.max(1, holdEnd - holdStart), 0, 1) * beyondChapters.length
+        : 0
+      const idx = Math.min(Math.floor(pos), beyondChapters.length - 1)
+      const local = pos - idx
+      const hasNext = idx < beyondChapters.length - 1
+      const handoff = hasNext ? smootherstep(clamp((local - 0.72) / 0.28, 0, 1)) : 0
+      const impulse = Math.sin(handoff * Math.PI)
+      const tA = beyondChapters[idx]
+      const tB = hasNext ? beyondChapters[idx + 1] : tA
+
+      targetPose.cx = pinnedBeyond ? beyondSlotX : beyondSlotDocX
+      targetPose.cy = (pinnedBeyond ? beyondSlotY : beyondSlotDocY - y) - impulse * 10
+      targetPose.s = beyondScale * (1 - impulse * 0.015)
+      targetPose.rz = lerp(tA.rz, tB.rz, handoff) + impulse * (idx === 0 ? 1.8 : -1.8)
+      targetPose.ry = lerp(tA.ry, tB.ry, handoff) + impulse * (idx === 0 ? -4.5 : 4.5)
+      targetPose.rx = lerp(tA.rx, tB.rx, handoff) + impulse * 2.2
+      blendScreens('beyond', null, 0)
+    } else if (y < editionDockY) {
+      // C¹ continuous flight: #beyond (Left) -> #edition (Right)
+      const exitStart = pinnedBeyond ? beyondEnd : beyondReleaseY
+      const startX = pinnedBeyond ? beyondSlotX : beyondSlotDocX
+      const startY = pinnedBeyond ? beyondSlotY : beyondSlotDocY - y
+      const raw = clamp((y - exitStart) / Math.max(1, editionDockY - exitStart), 0, 1)
+      const ease = smootherstep(raw)
+      const bank = Math.sin(ease * Math.PI)
+      const bTilt = pinnedBeyond ? beyondChapters[beyondChapters.length - 1] : beyondChapters[0]
+
+      targetPose.cx = lerp(startX, editionSlotDocX, ease)
+      targetPose.cy = lerp(startY, editionSlotDocY - y, ease) - bank * 26
+      targetPose.s = lerp(beyondScale, editionScale, ease) * (1 + bank * 0.028)
+      targetPose.rz = lerp(bTilt.rz, editionTilt.rz, ease) + bank * 6
+      targetPose.ry = lerp(bTilt.ry, editionTilt.ry, ease) - bank * 13
+      targetPose.rx = lerp(bTilt.rx, editionTilt.rx, ease) + bank * 3.5
+      blendScreens('beyond', 'notes', clamp((raw - 0.16) / 0.64))
     } else {
       // Docked 1:1 in #edition right column
       targetPose.cx = editionSlotDocX
@@ -935,6 +1325,28 @@ function computeTargets(y) {
       renderSwipeTimeline(0, stampGain, wordGain)
       updateMoveButtons(0, true)
     }
+  }
+
+  if (beyondMobileRig && pinnedBeyond && !reducedMotion.matches) {
+    const pos = clamp((y - beyondStart) / Math.max(1, beyondRange), 0, 1) * beyondChapters.length
+    const idx = Math.min(Math.floor(pos), beyondChapters.length - 1)
+    const local = pos - idx
+    const hasNext = idx < beyondChapters.length - 1
+    const handoff = hasNext ? smootherstep(clamp((local - 0.72) / 0.28, 0, 1)) : 0
+    const impulse = Math.sin(handoff * Math.PI)
+    const tA = beyondChapters[idx]
+    const tB = hasNext ? beyondChapters[idx + 1] : tA
+    const rz = lerp(tA.rz, tB.rz, handoff) * 0.55 + impulse * (idx === 0 ? 1.4 : -1.4)
+    const ry = lerp(tA.ry, tB.ry, handoff) * 0.45
+    const rx = lerp(tA.rx, tB.rx, handoff) * 0.5
+    beyondMobileRig.style.transform =
+      'perspective(900px) rotateX(' +
+      rx.toFixed(2) +
+      'deg) rotateY(' +
+      ry.toFixed(2) +
+      'deg) rotateZ(' +
+      rz.toFixed(2) +
+      'deg)'
   }
 }
 
@@ -1012,6 +1424,7 @@ function measure() {
   const wasPinnedMoves = pinnedMoves
   const vh = document.documentElement.clientHeight
   const vw = window.innerWidth
+  viewportH = vh
 
   const stageStyle = getComputedStyle(stage)
   const stageGap = parseFloat(stageStyle.rowGap) || 0
@@ -1028,9 +1441,23 @@ function measure() {
   continuous = wantContinuous
   pinnedMoves = canPinMoves
 
+  // Check if #beyond fits cleanly inside 100svh for scroll-driven pinned playback
+  let canPinBeyond = false
+  if (beyondSection && beyondStageWrap && !reducedMotion.matches) {
+    const prevPinned = beyondSection.classList.contains('is-pinned')
+    beyondSection.classList.remove('is-pinned')
+    const naturalH = beyondStageWrap.offsetHeight
+    canPinBeyond = naturalH <= vh + 4
+    if (prevPinned && !canPinBeyond) {
+      beyondSection.classList.remove('is-pinned')
+    }
+  }
+  pinnedBeyond = canPinBeyond
+
   document.documentElement.classList.toggle('continuous-device', continuous)
   guide.classList.toggle('is-pinned', pinnedMoves)
   insideSection.classList.toggle('is-stacked', continuous)
+  if (beyondSection) beyondSection.classList.toggle('is-pinned', pinnedBeyond)
   mountContinuousScreens(continuous)
   resetFolioVars()
 
@@ -1101,8 +1528,37 @@ function measure() {
     editionSlotDocY = eSlot.top + window.scrollY + eSlot.height / 2
     editionScale = eSlot.height / baseH
     editionDockY = Math.min(editionTop, maxScroll)
+
+    if (beyondSection && beyondPhoneSlot && beyondStageWrap) {
+      beyondStart = Math.round(beyondSection.getBoundingClientRect().top + window.scrollY)
+      beyondHeight = Math.max(1, beyondSection.offsetHeight)
+      beyondRange = Math.max(1, beyondHeight - beyondStageWrap.offsetHeight)
+      beyondEnd = beyondStart + beyondRange
+      const bSlot = beyondPhoneSlot.getBoundingClientRect()
+      const bWrap = beyondStageWrap.getBoundingClientRect()
+      beyondSlotX = bSlot.left + bSlot.width / 2
+      beyondSlotY = bSlot.top - bWrap.top + bSlot.height / 2
+      beyondSlotDocX = bSlot.left + bSlot.width / 2
+      beyondSlotDocY = bSlot.top + window.scrollY + bSlot.height / 2
+      beyondScale = bSlot.height / baseH
+      beyondDockY = Math.max(foliosReleaseY + 140, Math.round(beyondSlotDocY - vh * 0.5))
+      beyondReleaseY = Math.min(
+        editionDockY - 180,
+        Math.max(beyondDockY + 90, beyondDockY + Math.round((editionDockY - beyondDockY) * 0.24)),
+      )
+    }
   } else {
     folioGeom = []
+    if (beyondSection && beyondStageWrap) {
+      beyondStart = Math.round(beyondSection.getBoundingClientRect().top + window.scrollY)
+      beyondHeight = Math.max(1, beyondSection.offsetHeight)
+      beyondRange = Math.max(1, beyondHeight - beyondStageWrap.offsetHeight)
+      beyondEnd = beyondStart + beyondRange
+    }
+  }
+
+  if (!pinnedBeyond) {
+    showStaticBeyond()
   }
 
   if (!pinnedMoves) {
@@ -1136,6 +1592,7 @@ function syncMotionPreference() {
     fan.style.removeProperty('--back-y')
     strip.style.removeProperty('transform')
     resetFolioVars()
+    clearBeyondMotion()
   } else {
     lenis = new Lenis({ autoRaf: true, lerp: 0.1, smoothWheel: true, syncTouch: false })
     lenis.on('scroll', scheduleTick)
@@ -1209,5 +1666,6 @@ const layoutChanges = new ResizeObserver(measure)
 layoutChanges.observe(stage)
 layoutChanges.observe(hero)
 layoutChanges.observe(insideSection)
+if (beyondSection) layoutChanges.observe(beyondSection)
 layoutChanges.observe(editionSection)
 document.fonts.ready.then(measure)
