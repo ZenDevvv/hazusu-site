@@ -18,7 +18,7 @@ npm run build
 npm run preview
 ```
 
-The deployable directory is `dist/`. Relative asset paths support serving it at a domain root or under a subdirectory. Hosting is deferred. At public launch, set the social preview image URL to the final absolute origin and update the release information against the published APK.
+The deployable directory is `dist/`. Relative asset paths support serving it at a domain root or under a subdirectory. The site is live at [hazusu.vercel.app](https://hazusu.vercel.app/) from `ZenDevvv/hazusu-site`, with production-signed release APKs hosted on `ZenDevvv/hazusu-site` GitHub Releases and linked directly from `index.html`.
 
 ## Editing the site
 
